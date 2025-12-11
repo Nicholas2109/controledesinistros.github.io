@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Controledesinistros.github.io</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Chart.js para os gráficos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-card: #020617;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59,130,246,0.12);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #fb7185;
+      --success: #4ade80;
+      --radius: 18px;
+      --border-soft: rgba(148,163,184,0.40);
+      --border-strong: rgba(55,65,81,0.90);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, #1f2937, #020617);
+      min-height: 100vh;
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid rgba(148,163,184,0.6);
+      box-shadow: 0 0 10px rgba(15,23,42,0.7);
+      background: #020617;
+    }
+
+    .title {
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title span:last-child {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .upload-area {
+      background: linear-gradient(
+        135deg,
+        rgba(37,99,235,0.45),
+        rgba(15,23,42,0.9)
+      );
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 14px 30px rgba(15,23,42,0.9);
+    }
+
+    .upload-area label {
+      background: #ffffff;
+      color: #111827;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      border: none;
+    }
+
+    .upload-area span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .upload-area input[type="file"] {
+      display: none;
+    }
+
+    .card {
+      background:
+        radial-gradient(circle at top left, rgba(59,130,246,0.18), rgba(15,23,42,0.96));
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 18px 40px rgba(15,23,42,0.95);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.55);
+      color: var(--muted);
+    }
+
+    .metrics {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .metric {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: radial-gradient(circle at top left, rgba(15,23,42,0.9), rgba(15,23,42,1));
+      border: 1px solid rgba(55,65,81,0.9);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: #f9fafb;
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .metric-sub.success {
+      color: var(--success);
+    }
+
+    .metric-sub.danger {
+      color: var(--danger);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 260px !important;
+    }
+
+    .empty-state {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      padding: 40px 16px;
+    }
+
+    .footer {
+      margin-top: 18px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+      opacity: 0.8;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.96);
+      border: 1px dashed rgba(148,163,184,0.7);
+      color: var(--muted);
+    }
+
+    .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 6px;
+      margin: 12px 0 12px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.95);
+      padding: 4px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .tab-button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .tab-button.active {
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .filters-card {
+      margin-bottom: 12px;
+    }
+
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .status-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .status-filters label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--muted);
+      background: rgba(15,23,42,0.9);
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.45);
+    }
+
+    .status-filters input[type="checkbox"] {
+      accent-color: var(--accent);
+    }
+
+    .filters-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .form-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-row input,
+    .form-row select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.98);
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .form-row input::placeholder {
+      color: #6b7280;
+    }
+
+    .btn-add {
+      grid-column: span 6;
+      justify-self: flex-end;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #f9fafb;
+      box-shadow: 0 8px 20px rgba(37,99,235,0.45);
+    }
+
+    @media (max-width: 900px) {
+      .btn-add {
+        grid-column: span 2;
+      }
+    }
+
+    .table-wrapper {
+      margin-top: 8px;
+      max-height: 340px;
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.35);
+      background: rgba(15,23,42,0.98);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(30,64,175,0.5);
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 500;
+      position: sticky;
+      top: 0;
+      background: #020617;
+      backdrop-filter: blur(6px);
+      z-index: 1;
+    }
+
+    td {
+      color: #e5e7eb;
+    }
+
+    td:last-child {
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .btn-export {
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      background: rgba(59,130,246,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(59,130,246,0.7);
+    }
+
+    .top5-table td:last-child {
+      text-align: right;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <img src="logo-nicholas.png" alt="Logo Nicholas Grassotti Spolavori" class="brand-logo" />
+        <div class="title">
+          <span>Controledesinistros.github.io</span>
+          <span>Envie o CSV da aba SINISTROS ou cadastre sinistros manualmente e veja o dashboard.</span>
+        </div>
+      </div>
+
+      <div class="upload-area">
+        <label for="fileInput">📂 Carregar planilha CSV</label>
+        <input id="fileInput" type="file" accept=".csv" />
+        <span id="fileName">Nenhum arquivo selecionado</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-button active" data-tab="dashboard">Dashboard</button>
+      <button class="tab-button" data-tab="cadastro">Cadastro</button>
+      <button class="tab-button" data-tab="relatorio">Relatório</button>
+    </div>
+
+    <div class="card filters-card">
+      <div class="filters-row">
+        <span class="filters-label">Filtrar status:</span>
+        <div class="status-filters">
+          <label><input type="checkbox" id="filterIndenizado" checked /> Indenizado</label>
+          <label><input type="checkbox" id="filterAnalise" checked /> Em análise</label>
+          <label><input type="checkbox" id="filterNegado" checked /> Negado</label>
+          <label><input type="checkbox" id="filterOutros" checked /> Outros</label>
+        </div>
+        <div class="tag-pill" style="margin-left:auto;">
+          <span class="tag-dot"></span>
+          <span id="recordsInfo">0 sinistros</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-dashboard" class="tab-content active">
+      <div class="grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Resumo dos sinistros</div>
+            <span class="chip">Visão geral com filtros aplicados</span>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Total de prejuízo (Estim.)</div>
+              <div class="metric-value" id="totalGeral">R$ 0,00</div>
+              <div class="metric-sub" id="mediaRegistro">Média por sinistro: R$ 0,00</div>
+            </div>
+
+            <div class="metric">
+              <div class="metric-label">Quantidade de sinistros</div>
+              <div class="metric-value" id="qtdSinistros">0</div>
+              <div class="metric-sub" id="qtdPorStatus">–</div>
+            </div>
+
+            <div class="metric">
+              <div class="metric-label">Mês com maior prejuízo</div>
+              <div class="metric-value" id="mesTop">-</div>
+              <div class="metric-sub success" id="valorMesTop">R$ 0,00</div>
+            </div>
+
+            <div class="metric">
+              <div class="metric-label">Evento líder em prejuízo</div>
+              <div class="metric-value" id="eventTop">-</div>
+              <div class="metric-sub danger" id="valorEventTop">R$ 0,00</div>
+            </div>
+
+            <div class="metric">
+              <div class="metric-label">Taxa de indenização</div>
+              <div class="metric-value" id="taxaIndenizacao">–</div>
+              <div class="metric-sub" id="baseIndenizacao">Base: sem sinistros Indenizado/Negado</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Distribuição por tipo de evento</div>
+            <span class="chip">Pizza · Estim.Prejuízo por evento</span>
+          </div>
+          <div id="pieWrapper">
+            <div class="empty-state" id="pieEmpty">
+              Importe o CSV ou cadastre sinistros para visualizar o prejuízo por tipo de evento.
+            </div>
+            <canvas id="pieChart" style="display:none;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Evolução de prejuízo por mês</div>
+            <span class="chip">Barra · Somatório de Estim.Prejuízo por mês</span>
+          </div>
+          <div id="barWrapper">
+            <div class="empty-state" id="barEmpty">
+              Assim que você tiver sinistros (CSV ou cadastrados), o gráfico mensal aparece aqui.
+            </div>
+            <canvas id="barChart" style="display:none;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Quantidade de sinistros por status</div>
+            <span class="chip">Barra · Contagem de sinistros</span>
+          </div>
+          <div id="statusWrapper">
+            <div class="empty-state" id="statusEmpty">
+              Use os filtros de status acima e carregue os sinistros para ver a distribuição.
+            </div>
+            <canvas id="statusChart" style="display:none;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px;">
+        <div class="grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Prejuízo por seguradora</div>
+              <span class="chip">Barra · Estim.Prejuízo por seguradora</span>
+            </div>
+            <div id="seguradoraWrapper">
+              <div class="empty-state" id="seguradoraEmpty">
+                Se a planilha tiver a coluna "Seguradora", o gráfico aparecerá aqui.
+              </div>
+              <canvas id="seguradoraChart" style="display:none;"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Top 5 maiores sinistros</div>
+              <span class="chip">Tabela · Ordenado por Estim.Prejuízo</span>
+            </div>
+            <div class="table-wrapper" style="max-height:260px;">
+              <table class="top5-table">
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Evento</th>
+                    <th>Status</th>
+                    <th>Estim.Prejuízo</th>
+                  </tr>
+                </thead>
+                <tbody id="top5Body">
+                  <tr>
+                    <td colspan="4" style="text-align:center; color:#9ca3af;">
+                      Nenhum sinistro nos filtros atuais.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-cadastro" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Cadastro de novos sinistros</div>
+          <span class="chip">Inclua manualmente sinistros individuais</span>
+        </div>
+
+        <div class="form-row">
+          <input type="date" id="inputData" />
+          <input type="text" id="inputMes" placeholder="Mês (ex: JAN/2025)" />
+          <input type="text" id="inputEvento" placeholder="Evento (ex: Tombamento)" />
+          <input type="text" id="inputSeguradora" placeholder="Seguradora (opcional)" />
+          <select id="inputStatus">
+            <option value="Indenizado">Indenizado</option>
+            <option value="Em análise">Em análise</option>
+            <option value="Negado">Negado</option>
+            <option value="Outro">Outro</option>
+          </select>
+          <input type="text" id="inputEstim" placeholder="Estim.Prejuízo (ex: 10.000,00)" />
+          <button type="button" id="btnAdd" class="btn-add">➕ Adicionar sinistro</button>
+        </div>
+
+        <p style="font-size:11px; color:var(--muted); margin-top:4px;">
+          Obs.: os sinistros cadastrados aqui são somados aos da planilha para os gráficos e relatórios (enquanto a página estiver aberta).
+        </p>
+      </div>
+    </div>
+
+    <div id="tab-relatorio" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Relatório detalhado</div>
+          <span class="chip">Tabela com os sinistros filtrados</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:11px; color:var(--muted);" id="relatorioResumo">
+            Nenhum sinistro filtrado.
+          </span>
+          <button type="button" id="btnExport" class="btn-export">⬇ Exportar CSV (filtrados)</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Mês</th>
+                <th>Evento</th>
+                <th>Status</th>
+                <th>Seguradora</th>
+                <th>Estim.Prejuízo</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr>
+                <td colspan="6" style="text-align:center; color:#9ca3af;">
+                  Nenhum sinistro cadastrado ainda.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Dashboard de sinistros gerado automaticamente a partir de planilha CSV e cadastros manuais.
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const fileName = document.getElementById('fileName');
+    const recordsInfo = document.getElementById('recordsInfo');
+
+    const totalGeralEl = document.getElementById('totalGeral');
+    const mediaRegistroEl = document.getElementById('mediaRegistro');
+    const mesTopEl = document.getElementById('mesTop');
+    const valorMesTopEl = document.getElementById('valorMesTop');
+    const eventTopEl = document.getElementById('eventTop');
+    const valorEventTopEl = document.getElementById('valorEventTop');
+    const qtdSinistrosEl = document.getElementById('qtdSinistros');
+    const qtdPorStatusEl = document.getElementById('qtdPorStatus');
+    const taxaIndenizacaoEl = document.getElementById('taxaIndenizacao');
+    const baseIndenizacaoEl = document.getElementById('baseIndenizacao');
+
+    const pieCanvas = document.getElementById('pieChart');
+    const barCanvas = document.getElementById('barChart');
+    const statusCanvas = document.getElementById('statusChart');
+    const seguradoraCanvas = document.getElementById('seguradoraChart');
+
+    const pieEmpty = document.getElementById('pieEmpty');
+    const barEmpty = document.getElementById('barEmpty');
+    const statusEmpty = document.getElementById('statusEmpty');
+    const seguradoraEmpty = document.getElementById('seguradoraEmpty');
+
+    const top5Body = document.getElementById('top5Body');
+
+    const filterIndenizado = document.getElementById('filterIndenizado');
+    const filterAnalise = document.getElementById('filterAnalise');
+    const filterNegado = document.getElementById('filterNegado');
+    const filterOutros = document.getElementById('filterOutros');
+
+    const inputData = document.getElementById('inputData');
+    const inputMes = document.getElementById('inputMes');
+    const inputEvento = document.getElementById('inputEvento');
+    const inputSeguradora = document.getElementById('inputSeguradora');
+    const inputStatus = document.getElementById('inputStatus');
+    const inputEstim = document.getElementById('inputEstim');
+    const btnAdd = document.getElementById('btnAdd');
+
+    const tableBody = document.getElementById('tableBody');
+    const btnExport = document.getElementById('btnExport');
+    const relatorioResumo = document.getElementById('relatorioResumo');
+
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    let pieChart = null;
+    let barChart = null;
+    let statusChart = null;
+    let seguradoraChart = null;
+
+    let allRecords = [];
+    let filteredRecords = [];
+
+    const statusFilters = {
+      indenizado: true,
+      analise: true,
+      negado: true,
+      outros: true
+    };
+
+    function formatCurrencyBRL(value) {
+      return value.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function parseNumberFlexible(str) {
+      if (str === undefined || str === null) return NaN;
+      let s = String(str).trim();
+      if (!s) return NaN;
+      s = s.replace(/\s/g, '');
+      const hasComma = s.includes(',');
+      const hasDot = s.includes('.');
+      if (hasComma && hasDot) {
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else if (hasComma && !hasDot) {
+        s = s.replace(',', '.');
+      }
+      const n = Number(s);
+      return isNaN(n) ? NaN : n;
+    }
+
+    function parseDateFlexible(str) {
+      if (!str) return new Date(NaN);
+      const s = String(str).trim();
+      if (!s) return new Date(NaN);
+      const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (m) {
+        const d = Number(m[1]);
+        const mo = Number(m[2]) - 1;
+        const y = Number(m[3]);
+        return new Date(y, mo, d);
+      }
+      const d = new Date(s);
+      return d;
+    }
+
+    function detectDelimiter(line) {
+      const commaCount = (line.match(/,/g) || []).length;
+      const semicolonCount = (line.match(/;/g) || []).length;
+      return semicolonCount > commaCount ? ';' : ',';
+    }
+
+    function normalizeHeader(str) {
+      return str
+        .normalize("NFD").replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function normalizeStatusKey(status) {
+      let s = (status || '').toString().toLowerCase();
+      s = s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+      if (s.includes('indeniz')) return 'indenizado';
+      if (s.includes('analise')) return 'analise';
+      if (s.includes('negad')) return 'negado';
+      return 'outros';
+    }
+
+    function statusKeyToLabel(key) {
+      if (key === 'indenizado') return 'Indenizado';
+      if (key === 'analise') return 'Em análise';
+      if (key === 'negado') return 'Negado';
+      return 'Outros';
+    }
+
+    function parseCSVMarvel(text) {
+      const lines = text.split(/?
+/).filter(l => l.trim() !== '');
+      if (lines.length < 2) return [];
+
+      const delimiter = detectDelimiter(lines[0]);
+      const rawHeaders = lines[0].split(delimiter);
+      const normHeaders = rawHeaders.map(h => normalizeHeader(h));
+
+      function findHeader(possibles) {
+        for (let i = 0; i < normHeaders.length; i++) {
+          for (const p of possibles) {
+            if (normHeaders[i].includes(p)) return i;
+          }
+        }
+        return -1;
+      }
+
+      const idxData = findHeader(['data do sinistro']);
+      const idxMes = findHeader(['mes']);
+      const idxEvento = findHeader(['evento']);
+      const idxStatus = findHeader(['status']);
+      const idxEstim = findHeader(['estim prejuizo', 'estim pre']);
+      const idxSeguradora = findHeader(['seguradora']);
+
+      if (idxEstim === -1) {
+        alert('Não encontrei a coluna de Estim.Prejuízo no CSV. Verifique se você exportou a aba SINISTROS com o cabeçalho original.');
+        return [];
+      }
+
+      const registros = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(delimiter);
+        if (cols.length < rawHeaders.length) continue;
+
+        const dataStr = idxData !== -1 ? cols[idxData] : '';
+        const mesStr = idxMes !== -1 ? cols[idxMes] : '';
+        const eventoStr = idxEvento !== -1 ? cols[idxEvento] : '';
+        const statusStr = idxStatus !== -1 ? cols[idxStatus] : '';
+        const estimStr = cols[idxEstim];
+        const seguradoraStr = idxSeguradora !== -1 ? cols[idxSeguradora] : '';
+
+        const estim = parseNumberFlexible(estimStr);
+        if (isNaN(estim)) continue;
+
+        const data = parseDateFlexible(dataStr);
+        registros.push({
+          data,
+          mes: mesStr ? String(mesStr).trim() : '',
+          evento: eventoStr ? String(eventoStr).trim() : 'Não informado',
+          status: statusStr ? String(statusStr).trim() : 'Não informado',
+          seguradora: seguradoraStr ? String(seguradoraStr).trim() : 'Não informado',
+          estim
+        });
+      }
+
+      return registros;
+    }
+
+    function atualizarTabela(registros) {
+      tableBody.innerHTML = '';
+      if (!registros.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.textContent = 'Nenhum sinistro com os filtros atuais.';
+        td.style.textAlign = 'center';
+        td.style.color = '#9ca3af';
+        tr.appendChild(td);
+        tableBody.appendChild(tr);
+        return;
+      }
+
+      registros.slice(0, 500).forEach(r => {
+        const tr = document.createElement('tr');
+        const d = isNaN(r.data.getTime()) ? '' : r.data.toLocaleDateString('pt-BR');
+        tr.innerHTML = `
+          <td>${d}</td>
+          <td>${r.mes || ''}</td>
+          <td>${r.evento}</td>
+          <td>${r.status}</td>
+          <td>${r.seguradora || ''}</td>
+          <td>${formatCurrencyBRL(r.estim)}</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    function atualizarTop5(registros) {
+      top5Body.innerHTML = '';
+      if (!registros.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.textContent = 'Nenhum sinistro nos filtros atuais.';
+        td.style.textAlign = 'center';
+        td.style.color = '#9ca3af';
+        tr.appendChild(td);
+        top5Body.appendChild(tr);
+        return;
+      }
+
+      const sorted = registros.slice().sort((a, b) => b.estim - a.estim).slice(0, 5);
+      sorted.forEach(r => {
+        const tr = document.createElement('tr');
+        const d = isNaN(r.data.getTime()) ? '' : r.data.toLocaleDateString('pt-BR');
+        tr.innerHTML = `
+          <td>${d}</td>
+          <td>${r.evento}</td>
+          <td>${r.status}</td>
+          <td>${formatCurrencyBRL(r.estim)}</td>
+        `;
+        top5Body.appendChild(tr);
+      });
+    }
+
+    function atualizarDashboard(registros) {
+      const total = registros.reduce((sum, r) => sum + r.estim, 0);
+      const media = registros.length ? total / registros.length : 0;
+
+      recordsInfo.textContent =
+        `${registros.length} sinistro(s) filtrado(s) de ${allRecords.length} total`;
+      totalGeralEl.textContent = formatCurrencyBRL(total);
+      mediaRegistroEl.textContent = `Média por sinistro: ${formatCurrencyBRL(media)}`;
+      qtdSinistrosEl.textContent = registros.length;
+
+      const countsStatus = { indenizado: 0, analise: 0, negado: 0, outros: 0 };
+
+      registros.forEach(r => {
+        const key = normalizeStatusKey(r.status);
+        countsStatus[key] += 1;
+      });
+
+      const parts = [];
+      Object.keys(countsStatus).forEach(key => {
+        if (countsStatus[key] > 0) {
+          parts.push(`${statusKeyToLabel(key)}: ${countsStatus[key]}`);
+        }
+      });
+      qtdPorStatusEl.textContent = parts.length
+        ? parts.join(' · ')
+        : 'Sem sinistros nos filtros atuais.';
+
+      const baseInd = countsStatus.indenizado + countsStatus.negado;
+      if (baseInd > 0) {
+        const taxa = (countsStatus.indenizado / baseInd) * 100;
+        taxaIndenizacaoEl.textContent = `${taxa.toFixed(1)}%`;
+        baseIndenizacaoEl.textContent =
+          `Base: ${baseInd} sinistro(s) (Indenizado + Negado)`;
+      } else {
+        taxaIndenizacaoEl.textContent = '–';
+        baseIndenizacaoEl.textContent = 'Base: sem sinistros Indenizado/Negado';
+      }
+
+      const porMes = {};
+      registros.forEach(r => {
+        const anoValido = !isNaN(r.data.getTime()) ? r.data.getFullYear() : null;
+        let chaveMes;
+        if (r.mes && anoValido) {
+          chaveMes = `${r.mes} ${anoValido}`;
+        } else if (anoValido) {
+          const mesNum = String(r.data.getMonth() + 1).padStart(2, '0');
+          chaveMes = `${anoValido}-${mesNum}`;
+        } else {
+          chaveMes = 'Sem data';
+        }
+        porMes[chaveMes] = (porMes[chaveMes] || 0) + r.estim;
+      });
+
+      const meses = Object.keys(porMes).sort();
+      const valoresMes = meses.map(m => porMes[m]);
+
+      if (meses.length) {
+        let mesTop = meses[0];
+        meses.forEach(m => {
+          if (porMes[m] > porMes[mesTop]) mesTop = m;
+        });
+        mesTopEl.textContent = mesTop;
+        valorMesTopEl.textContent = formatCurrencyBRL(porMes[mesTop]);
+      } else {
+        mesTopEl.textContent = '-';
+        valorMesTopEl.textContent = formatCurrencyBRL(0);
+      }
+
+      const porEvento = {};
+      registros.forEach(r => {
+        porEvento[r.evento] = (porEvento[r.evento] || 0) + r.estim;
+      });
+
+      const eventos = Object.keys(porEvento);
+      const valoresEvento = eventos.map(e => porEvento[e]);
+
+      if (eventos.length) {
+        let eventTop = eventos[0];
+        eventos.forEach(e => {
+          if (porEvento[e] > porEvento[eventTop]) eventTop = e;
+        });
+        eventTopEl.textContent = eventTop;
+        valorEventTopEl.textContent = formatCurrencyBRL(porEvento[eventTop]);
+      } else {
+        eventTopEl.textContent = '-';
+        valorEventTopEl.textContent = formatCurrencyBRL(0);
+      }
+
+      if (pieChart) pieChart.destroy();
+      if (eventos.length) {
+        pieEmpty.style.display = 'none';
+        pieCanvas.style.display = 'block';
+        pieChart = new Chart(pieCanvas.getContext('2d'), {
+          type: 'pie',
+          data: {
+            labels: eventos,
+            datasets: [{
+              data: valoresEvento
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: { labels: { color: '#e5e7eb', font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => {
+                    const value = ctx.parsed;
+                    const perc = total ? (value / total) * 100 : 0;
+                    return `${ctx.label}: ${formatCurrencyBRL(value)} (${perc.toFixed(1)}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      } else {
+        pieCanvas.style.display = 'none';
+        pieEmpty.style.display = 'block';
+      }
+
+      if (barChart) barChart.destroy();
+      if (meses.length) {
+        barEmpty.style.display = 'none';
+        barCanvas.style.display = 'block';
+        barChart = new Chart(barCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: meses,
+            datasets: [{
+              label: 'Estim.Prejuízo por mês',
+              data: valoresMes
+            }]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              x: {
+                ticks: { color: '#9ca3af', font: { size: 11 } },
+                grid: { display: false }
+              },
+              y: {
+                ticks: {
+                  color: '#9ca3af',
+                  font: { size: 11 },
+                  callback: value => formatCurrencyBRL(value)
+                },
+                grid: { color: 'rgba(148,163,184,0.25)' }
+              }
+            },
+            plugins: {
+              legend: { labels: { color: '#e5e7eb', font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => formatCurrencyBRL(ctx.parsed.y)
+                }
+              }
+            }
+          }
+        });
+      } else {
+        barCanvas.style.display = 'none';
+        barEmpty.style.display = 'block';
+      }
+
+      const statusKeys = ['indenizado', 'analise', 'negado', 'outros'];
+      const statusLabels = statusKeys.map(statusKeyToLabel);
+      const statusValues = statusKeys.map(k => countsStatus[k]);
+
+      if (statusChart) statusChart.destroy();
+      if (registros.length) {
+        statusEmpty.style.display = 'none';
+        statusCanvas.style.display = 'block';
+        statusChart = new Chart(statusCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: statusLabels,
+            datasets: [{
+              label: 'Quantidade de sinistros',
+              data: statusValues
+            }]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              x: {
+                ticks: { color: '#9ca3af', font: { size: 11 } },
+                grid: { display: false }
+              },
+              y: {
+                ticks: { color: '#9ca3af', font: { size: 11 } },
+                grid: { color: 'rgba(148,163,184,0.25)' }
+              }
+            },
+            plugins: {
+              legend: { labels: { color: '#e5e7eb', font: { size: 11 } } }
+            }
+          }
+        });
+      } else {
+        statusCanvas.style.display = 'none';
+        statusEmpty.style.display = 'block';
+      }
+
+      const porSeguradora = {};
+      registros.forEach(r => {
+        const seg = r.seguradora || 'Não informado';
+        porSeguradora[seg] = (porSeguradora[seg] || 0) + r.estim;
+      });
+
+      const seguradoras = Object.keys(porSeguradora);
+      const valoresSeg = seguradoras.map(s => porSeguradora[s]);
+
+      if (seguradoraChart) seguradoraChart.destroy();
+      if (seguradoras.length) {
+        seguradoraEmpty.style.display = 'none';
+        seguradoraCanvas.style.display = 'block';
+        seguradoraChart = new Chart(seguradoraCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: seguradoras,
+            datasets: [{
+              label: 'Estim.Prejuízo por seguradora',
+              data: valoresSeg
+            }]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              x: {
+                ticks: { color: '#9ca3af', font: { size: 11 } },
+                grid: { display: false }
+              },
+              y: {
+                ticks: {
+                  color: '#9ca3af',
+                  font: { size: 11 },
+                  callback: value => formatCurrencyBRL(value)
+                },
+                grid: { color: 'rgba(148,163,184,0.25)' }
+              }
+            },
+            plugins: {
+              legend: { labels: { color: '#e5e7eb', font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => formatCurrencyBRL(ctx.parsed.y)
+                }
+              }
+            }
+          }
+        });
+      } else {
+        seguradoraCanvas.style.display = 'none';
+        seguradoraEmpty.style.display = 'block';
+      }
+
+      atualizarTop5(registros);
+    }
+
+    function applyFilters() {
+      filteredRecords = allRecords.filter(r => {
+        const key = normalizeStatusKey(r.status);
+        return !!statusFilters[key];
+      });
+
+      atualizarDashboard(filteredRecords);
+      atualizarTabela(filteredRecords);
+
+      if (filteredRecords.length) {
+        const total = filteredRecords.reduce((s, r) => s + r.estim, 0);
+        relatorioResumo.textContent =
+          `${filteredRecords.length} sinistro(s) filtrado(s) · Total Estim.Prejuízo: ${formatCurrencyBRL(total)}`;
+      } else {
+        relatorioResumo.textContent = 'Nenhum sinistro filtrado.';
+      }
+    }
+
+    filterIndenizado.addEventListener('change', () => {
+      statusFilters.indenizado = filterIndenizado.checked;
+      applyFilters();
+    });
+    filterAnalise.addEventListener('change', () => {
+      statusFilters.analise = filterAnalise.checked;
+      applyFilters();
+    });
+    filterNegado.addEventListener('change', () => {
+      statusFilters.negado = filterNegado.checked;
+      applyFilters();
+    });
+    filterOutros.addEventListener('change', () => {
+      statusFilters.outros = filterOutros.checked;
+      applyFilters();
+    });
+
+    btnAdd.addEventListener('click', () => {
+      const estim = parseNumberFlexible(inputEstim.value);
+      if (isNaN(estim)) {
+        alert('Informe um Estim.Prejuízo válido (ex: 10000 ou 10.000,00).');
+        return;
+      }
+
+      const data = inputData.value ? parseDateFlexible(inputData.value) : new Date(NaN);
+      const mes = inputMes.value.trim();
+      const evento = inputEvento.value.trim() || 'Não informado';
+      const seguradora = inputSeguradora.value.trim() || 'Não informado';
+      const status = inputStatus.value || 'Não informado';
+
+      const novo = { data, mes, evento, status, seguradora, estim };
+      allRecords.push(novo);
+
+      inputEvento.value = '';
+      inputSeguradora.value = '';
+      inputEstim.value = '';
+
+      applyFilters();
+    });
+
+    fileInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      fileName.textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        const text = e.target.result;
+        const registros = parseCSVMarvel(text);
+        if (registros.length === 0) {
+          alert('Não foi possível encontrar sinistros com Estim.Prejuízo no arquivo. Confira se é o CSV da aba SINISTROS.');
+          return;
+        }
+        allRecords = registros;
+        applyFilters();
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    btnExport.addEventListener('click', () => {
+      if (!filteredRecords.length) {
+        alert('Não há sinistros filtrados para exportar.');
+        return;
+      }
+
+      let csv = 'Data;Mes;Evento;Status;Seguradora;Estim.Prejuizo\n';
+      csv += filteredRecords.map(r => {
+        const dataStr = isNaN(r.data.getTime()) ? '' : r.data.toLocaleDateString('pt-BR');
+        const estimStr = r.estim.toString().replace('.', ',');
+        return `${dataStr};${r.mes || ''};${r.evento};${r.status};${r.seguradora || ''};${estimStr}`;
+      }).join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'relatorio_sinistros.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        tabButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        tabContents.forEach(c => {
+          c.classList.toggle('active', c.id === 'tab-' + tab);
+        });
+      });
+    });
+
+    atualizarTabela([]);
+  </script>
+</body>
+</html>
